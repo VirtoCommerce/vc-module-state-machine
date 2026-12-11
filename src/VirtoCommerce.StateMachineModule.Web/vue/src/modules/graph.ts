@@ -267,7 +267,7 @@ export function layoutGraph(graph: Graph, width: number) {
       [...rows.get(key)!]
         .sort((a, b) => averageX(parentsOf(graph, a)) - averageX(parentsOf(graph, b)))
         .forEach((s) => {
-          const parentKey = parentsOf(graph, s).map((p) => p.id).sort().join(",");
+          const parentKey = parentsOf(graph, s).map((p) => p.id).sort((a, b) => a.localeCompare(b)).join(",");
           groups.set(parentKey, [...(groups.get(parentKey) ?? []), s]);
         });
       let left = 50;
