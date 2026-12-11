@@ -19,6 +19,22 @@ export async function http<T = unknown>(method: string, url: string, body?: unkn
   return (text ? JSON.parse(text) : undefined) as T;
 }
 
+/** Page size for searchAll: the platform rejects searches whose skip + take exceeds Crud:MaxResultWindow. */
+const SEARCH_ALL_PAGE_SIZE = 100;
+
+/** Reads every page of a search. */
+export async function searchAll<T>(
+  search: (skip: number, take: number) => Promise<{ results?: T[]; totalCount?: number }>,
+): Promise<T[]> {
+  const items: T[] = [];
+  for (let skip = 0; ; skip += SEARCH_ALL_PAGE_SIZE) {
+    const page = await search(skip, SEARCH_ALL_PAGE_SIZE);
+    const results = page.results ?? [];
+    items.push(...results);
+    if (results.length < SEARCH_ALL_PAGE_SIZE || items.length >= (page.totalCount ?? 0)) return items;
+  }
+}
+
 /** Deep copy that also works on reactive proxies (structuredClone rejects proxies). */
 export const clone = <T>(x: T): T => (x === undefined ? x : JSON.parse(JSON.stringify(x)));
 

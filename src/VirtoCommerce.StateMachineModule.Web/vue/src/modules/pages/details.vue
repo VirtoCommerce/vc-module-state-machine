@@ -72,7 +72,7 @@ import { useBlade, useBladeForm, usePermissions, usePopup, type IBladeToolbar } 
 import { VcBlade, VcButton, VcContainer, VcForm, VcHint, VcInput, VcLabel, VcSelect, VcSwitch } from "@vc-shell/framework/ui";
 import { computed, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
-import { api, clone, errorText } from "../api";
+import { api, clone, errorText, searchAll } from "../api";
 import { entityTypeName, loadEntityTypes } from "../entityTypes";
 import { graphSnapshot, graphSvg, normalizePositions, svgDataUrl } from "../graph";
 import { exportDefinition } from "../transfer";
@@ -136,12 +136,12 @@ async function load() {
     if (param.value) {
       const [entity, localizations, attributes] = await Promise.all([
         api.stateMachine.getStateMachineById(param.value),
-        api.stateMachine.searchLocalization({ definitionId: param.value, take: 10000 }),
-        api.stateMachine.searchAttribute({ definitionId: param.value, take: 10000 }),
+        searchAll((skip, take) => api.stateMachine.searchLocalization({ definitionId: param.value, skip, take })),
+        searchAll((skip, take) => api.stateMachine.searchAttribute({ definitionId: param.value, skip, take })),
       ]);
       // definitions saved before the graph was stored keep only their states (legacy initializeBlade)
       if (!entity.statesGraph && entity.states?.length) entity.statesGraph = JSON.stringify(entity.states, null, 2);
-      model.value = { entity, localizations: localizations.results ?? [], attributes: attributes.results ?? [] };
+      model.value = { entity, localizations, attributes };
     } else {
       model.value = { entity: { isActive: false }, localizations: [], attributes: [] };
     }
